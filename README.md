@@ -12,6 +12,24 @@ Except for Hangul and the other newly added characters, the glyph shapes inherit
 
 The font includes Latin, Hangul, Hiragana, Katakana, punctuation, symbols, and a selection of CJK unified ideographs. Its Korean repertoire contains 4,358 Hangul syllables from Adobe-KR-0 and Adobe-KR-1. It also supports all 2,965 JIS Level 1 kanji used in Japanese text.
 
+## Webfont (Dynamic Subset)
+
+Dynamic-subset WOFF2 files and CSS stylesheets are provided under [`fonts/webfonts/`](./fonts/webfonts/) using Google Fonts ML slicing patterns (as used by [`font-range`](https://github.com/black7375/font-range)) across Western (`Noto Sans`), Korean (`Noto Sans KR`), and Japanese (`Noto Sans JP`) ranges so browsers only download the character subsets used on a page:
+
+- `fonts/webfonts/x10y12pxDenkiChipHangul-dynamic-subset.min.css` — minified CSS for production deployment
+- `fonts/webfonts/x10y12pxDenkiChipHangul-dynamic-subset.css` — unminified CSS for inspection
+- `fonts/webfonts/dynamic-subset/` — subset WOFF2 files referenced via relative URLs
+
+```html
+<link rel="stylesheet" href="./fonts/webfonts/x10y12pxDenkiChipHangul-dynamic-subset.min.css">
+```
+
+```css
+body {
+  font-family: 'x10y12pxDenkiChipHangul', sans-serif;
+}
+```
+
 ## Building
 
 The build currently requires macOS because it uses [Glyphs 4](https://glyphsapp.com/) and the [Glyphs command-line tool](https://pypi.org/project/glyphs-cli/).
@@ -41,7 +59,13 @@ The build uses the Python framework installed by Glyphs 4 for the BDF export. If
 make GLYPHS_PYTHON="/path/to/Python.framework/Versions/3.14/Python"
 ```
 
-The build outputs OTF, TTF, WOFF2, and BDF font files.
+The build outputs OTF, TTF, WOFF2, dynamic-subset WOFF2 + CSS, and BDF font files.
+
+To regenerate only the dynamic-subset WOFF2 files and CSS from the existing `fonts/webfonts/x10y12pxDenkiChipHangul.woff2` (without requiring Glyphs 4):
+
+```sh
+make webfonts
+```
 
 After Glyphs exports the OTF, fontTools restores its CFF font matrix to match the units per em. This preserves the intended pixel size in Photoshop.
 
