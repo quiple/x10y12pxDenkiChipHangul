@@ -3,3 +3,4 @@
 # Names should be added as: Name <email address>
 
 Lee Minseo <quiple@quiple.dev>
+Kim Kyeowool <kim@kwxl.moe>

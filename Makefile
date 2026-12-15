@@ -15,16 +15,21 @@ BDF_DIR := $(FONTS_DIR)/bdf
 BDF_SCRIPT := $(SOURCE_DIR)/export_bdf.py
 BITMAP_SCRIPT := $(SOURCE_DIR)/embed_bitmap_strikes.py
 CFF_MATRIX_SCRIPT := $(SOURCE_DIR)/fix_cff_font_matrix.py
+WEB_SCRIPT := $(SOURCE_DIR)/build_webfonts.py
+WEB_SUBSETS := $(SOURCE_DIR)/webfonts-subsets.json
 BITMAP_SIZES := 12,24,36,48,60
 EXPORT_CONFIG := $(SOURCE_DIR)/glyphs-export.json
 
 OTF_FILE := $(OTF_DIR)/$(FONT_NAME).otf
 TTF_FILE := $(TTF_DIR)/$(FONT_NAME).ttf
 WOFF2_FILE := $(WEBFONTS_DIR)/$(FONT_NAME).woff2
+DYNAMIC_SUBSET_DIR := $(WEBFONTS_DIR)/dynamic-subset
+DYNAMIC_SUBSET_CSS := $(WEBFONTS_DIR)/$(FONT_NAME)-dynamic-subset.css
+DYNAMIC_SUBSET_MIN_CSS := $(WEBFONTS_DIR)/$(FONT_NAME)-dynamic-subset.min.css
 BDF_FILE := $(BDF_DIR)/$(FONT_NAME).bdf
-OUTPUTS := $(OTF_FILE) $(TTF_FILE) $(WOFF2_FILE) $(BDF_FILE)
+OUTPUTS := $(OTF_FILE) $(TTF_FILE) $(WOFF2_FILE) $(DYNAMIC_SUBSET_CSS) $(DYNAMIC_SUBSET_MIN_CSS) $(BDF_FILE)
 
-.PHONY: all setup build check clean
+.PHONY: all setup build webfonts check check-webfonts clean
 
 all: build
 
@@ -45,18 +50,32 @@ build: check
 		"$(BDF_SCRIPT)" --input "$(SOURCE)" -- "$(BDF_FILE)"
 	"$(VENV)/bin/python" "$(BITMAP_SCRIPT)" --font "$(TTF_FILE)" \
 		--bdf "$(BDF_FILE)" --sizes "$(BITMAP_SIZES)"
+	"$(VENV)/bin/python" "$(WEB_SCRIPT)" \
+		--input "$(WOFF2_FILE)" \
+		--subsets "$(WEB_SUBSETS)" \
+		--output-dir "$(DYNAMIC_SUBSET_DIR)" \
+		--css "$(DYNAMIC_SUBSET_CSS)" \
+		--min-css "$(DYNAMIC_SUBSET_MIN_CSS)"
 	@for file in $(OUTPUTS); do \
 		test -s "$$file" || { echo "Missing output: $$file" >&2; exit 1; }; \
 	done
-	@echo "Exported OTF, TTF, WOFF2, and BDF to format-specific directories under $(FONTS_DIR)/"
+	@echo "Exported OTF, TTF, WOFF2, dynamic subsets, CSS, and BDF under $(FONTS_DIR)/"
+
+webfonts: check-webfonts
+	"$(VENV)/bin/python" "$(WEB_SCRIPT)" \
+		--input "$(WOFF2_FILE)" \
+		--subsets "$(WEB_SUBSETS)" \
+		--output-dir "$(DYNAMIC_SUBSET_DIR)" \
+		--css "$(DYNAMIC_SUBSET_CSS)" \
+		--min-css "$(DYNAMIC_SUBSET_MIN_CSS)"
 
 check:
 	@command -v "$(GLYPHS)" >/dev/null 2>&1 || { \
 		echo "glyphs-cli is required: run 'make setup' first" >&2; \
 		exit 1; \
 	}
-	@"$(VENV)/bin/python" -c "import fontTools" >/dev/null 2>&1 || { \
-		echo "fontTools is required: run 'make setup' first" >&2; \
+	@"$(VENV)/bin/python" -c "import fontTools, brotli" >/dev/null 2>&1 || { \
+		echo "fontTools and brotli are required: run 'make setup' first" >&2; \
 		exit 1; \
 	}
 	@test -d "$(GLYPHS_APP)" || { \
@@ -69,5 +88,16 @@ check:
 		exit 1; \
 	}
 
+check-webfonts:
+	@"$(VENV)/bin/python" -c "import fontTools, brotli" >/dev/null 2>&1 || { \
+		echo "fontTools and brotli are required: run 'make setup' first" >&2; \
+		exit 1; \
+	}
+	@test -s "$(WOFF2_FILE)" || { \
+		echo "Source WOFF2 not found: $(WOFF2_FILE)" >&2; \
+		exit 1; \
+	}
+
 clean:
 	rm -f $(OUTPUTS)
+	rm -rf "$(DYNAMIC_SUBSET_DIR)"
