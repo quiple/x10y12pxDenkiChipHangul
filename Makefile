@@ -42,10 +42,17 @@ build: check
 	PYTHONDONTWRITEBYTECODE=1 $(GLYPHS) export --app "$(GLYPHS_APP)" --plugins '' --config "$(EXPORT_CONFIG)" \
 		--format cff --container standard --output "$(OTF_DIR)" "$(SOURCE)"
 	"$(VENV)/bin/python" "$(CFF_MATRIX_SCRIPT)" "$(OTF_FILE)"
-	PYTHONDONTWRITEBYTECODE=1 $(GLYPHS) export --app "$(GLYPHS_APP)" --plugins '' --config "$(EXPORT_CONFIG)" \
-		--format tt --container standard --output "$(TTF_DIR)" "$(SOURCE)"
-	PYTHONDONTWRITEBYTECODE=1 $(GLYPHS) export --app "$(GLYPHS_APP)" --plugins '' --config "$(EXPORT_CONFIG)" \
-		--format tt --container woff2 --output "$(WEBFONTS_DIR)" "$(SOURCE)"
+	@set -e; \
+		export_dir=$$(mktemp -d "$(FONTS_DIR)/.truetype.XXXXXX"); \
+		trap 'rm -rf -- "$$export_dir"' EXIT; \
+		PYTHONDONTWRITEBYTECODE=1 $(GLYPHS) export --app "$(GLYPHS_APP)" --plugins '' --config "$(EXPORT_CONFIG)" \
+			--format tt --container standard,woff2 --output "$$export_dir" "$(SOURCE)"; \
+		if ! test -s "$$export_dir/$(FONT_NAME).ttf" || ! test -s "$$export_dir/$(FONT_NAME).woff2"; then \
+			echo "Glyphs did not produce both the TTF and WOFF2 exports" >&2; \
+			exit 1; \
+		fi; \
+		mv "$$export_dir/$(FONT_NAME).ttf" "$(TTF_FILE)"; \
+		mv "$$export_dir/$(FONT_NAME).woff2" "$(WOFF2_FILE)"
 	PYTHONDONTWRITEBYTECODE=1 $(GLYPHS) run --app "$(GLYPHS_APP)" --python "$(GLYPHS_PYTHON)" --plugins BDF \
 		"$(BDF_SCRIPT)" --input "$(SOURCE)" -- "$(BDF_FILE)"
 	"$(VENV)/bin/python" "$(BITMAP_SCRIPT)" --font "$(TTF_FILE)" \
