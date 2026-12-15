@@ -83,5 +83,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1. The
 
 - [hicc (患者長ひっく)](https://x.com/hicchicc) and the [x8y12pxDenkiChip project authors](https://github.com/hicchicc/x8y12pxDenkiChip) — original x8y12pxDenkiChip design
 - [Lee Minseo (quiple)](https://quiple.dev) (quiple@quiple.dev) — Korean extension, additional glyph design, font engineering, and project maintenance
+- [Kim Kyeowool (kwxl)](https://github.com/kwxl) — dynamic-subset webfonts and build integration
 
 The official copyright authors and project contributors are also listed in [`AUTHORS.txt`](./AUTHORS.txt) and [`CONTRIBUTORS.txt`](./CONTRIBUTORS.txt).

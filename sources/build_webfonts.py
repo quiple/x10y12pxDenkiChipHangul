@@ -155,6 +155,9 @@ def decode_sfnt_bytes(source_bytes: bytes) -> bytes:
 
 def create_woff2_subset(sfnt_bytes: bytes, codepoints: tuple[int, ...]) -> bytes:
     with TTFont(io.BytesIO(sfnt_bytes), recalcTimestamp=False) as font:
+        # Glyphs changes the source font's modified time on every export. Keep
+        # subset metadata stable when the font's actual contents are unchanged.
+        font["head"].modified = font["head"].created
         options = Options()
         options.flavor = "woff2"
         options.layout_features = ["*"]
